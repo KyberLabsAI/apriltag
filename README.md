@@ -12,6 +12,7 @@ Table of Contents
   - [Choosing a Tag Family](#choosing-a-tag-family)
   - [Getting Started with the Detector](#getting-started-with-the-detector)
     - [C](#c)
+    - [Python](#python)
     - [Matlab](#matlab)
     - [Julia](#julia)
   - [Upgrading from AprilTag 2](#upgrading-from-aprilTag-2)
@@ -39,6 +40,8 @@ Install
 
 Officially only Linux operating systems are supported, although users have had success installing on Windows too.
 
+### C Library
+
 The default installation will place headers in /usr/local/include and shared library in /usr/local/lib. It also installs a pkg-config script into /usr/local/lib/pkgconfig.
 
 ```
@@ -59,6 +62,24 @@ cmake --build build --target install
 to generate and compile via the ninja build script. It will be much faster than with cmake's default Makefile generator.
 
 You can omit `--target install` if you only want to use this locally without installing.
+
+### Python Package
+
+The Python bindings require Python 3.9+ and are built with [nanobind](https://github.com/wjakob/nanobind) via [scikit-build-core](https://github.com/scikit-build/scikit-build-core). The C library is statically linked into the wheel, so no separate installation is needed.
+
+```
+pip install .
+```
+
+To install with test dependencies:
+```
+pip install ".[test]"
+```
+
+To run the tests:
+```
+pytest test/ -v
+```
 
 
 Usage
@@ -98,6 +119,40 @@ If none of these fit your needs, generate your own custom tag family [here](http
     apriltag_detections_destroy(detections);
     tagStandard41h12_destroy(tf);
     apriltag_detector_destroy(td);
+
+### Python
+
+```python
+import numpy as np
+from PIL import Image
+import apriltag
+
+# Load a grayscale image
+img = np.array(Image.open("test.jpg").convert("L"), dtype=np.uint8)
+
+# Configure and create a detector
+config = apriltag.DetectorConfig()
+config.family = "tag36h11"
+config.quad_decimate = 2.0
+detector = apriltag.Detector(config)
+
+# Detect tags
+detections = detector.detect(img)
+
+for det in detections:
+    print(f"Tag {det.tag_id}: center={det.center}, corners={det.corners}")
+
+# Pose estimation
+for det in detections:
+    pose = detector.estimate_tag_pose(det, tagsize=0.16, fx=600, fy=600, cx=320, cy=240)
+    print(f"Tag {det.tag_id}: R={pose.R}, t={pose.t}, error={pose.error}")
+```
+
+The `detect()` method accepts a 2D uint8 numpy array (grayscale image). By default it passes the buffer directly to the C library for best performance. Note that the C library may modify the image buffer in-place when `quad_sigma != 0` and `quad_decimate == 1`. Pass `copy=True` to prevent this:
+
+```python
+detections = detector.detect(img, copy=True)  # img is guaranteed unmodified
+```
 
 ### Matlab
 
