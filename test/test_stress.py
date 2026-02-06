@@ -38,10 +38,7 @@ class TestRepeatedDetection:
     """Repeated detect calls on the same detector — catches leaks and use-after-free."""
 
     def test_repeated_detect_100(self):
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        cfg.quad_decimate = 2.0
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11", quad_decimate=2.0)
         img = _load_test_image()
 
         for i in range(100):
@@ -59,9 +56,7 @@ class TestRepeatedDetection:
 
     def test_detection_objects_survive_gc(self):
         """Ensure detection numpy arrays remain valid after GC."""
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11")
         img = _load_test_image()
 
         dets = det.detect(img)
@@ -86,10 +81,7 @@ class TestRepeatedPoseEstimation:
     """Repeated pose estimation — catches matd leaks."""
 
     def test_repeated_pose_100(self):
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        cfg.quad_decimate = 2.0
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11", quad_decimate=2.0)
         img = _load_test_image()
 
         dets = det.detect(img)
@@ -110,17 +102,13 @@ class TestDetectorLifecycle:
 
     def test_create_destroy_many(self):
         for i in range(50):
-            cfg = apriltag.DetectorConfig()
-            cfg.family = "tag36h11"
-            det = apriltag.Detector(cfg)
+            det = apriltag.Detector(family="tag36h11")
             del det
         gc.collect()
 
     @pytest.mark.parametrize("family", FAMILIES)
     def test_all_families(self, family):
-        cfg = apriltag.DetectorConfig()
-        cfg.family = family
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family=family)
         img = np.zeros((200, 200), dtype=np.uint8)
         dets = det.detect(img)
         assert isinstance(dets, list)
@@ -132,11 +120,7 @@ class TestQuadSigmaPath:
 
     def test_quad_sigma_copy_preserves_input(self):
         """copy=True should protect the input from in-place mutation."""
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        cfg.quad_sigma = 0.8
-        cfg.quad_decimate = 1.0
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11", quad_sigma=0.8, quad_decimate=1.0)
         img = _load_test_image()
         original = img.copy()
 
@@ -145,11 +129,7 @@ class TestQuadSigmaPath:
 
     def test_quad_sigma_no_copy_allows_mutation(self):
         """Default (copy=False) allows the C library to mutate the buffer."""
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        cfg.quad_sigma = 0.8
-        cfg.quad_decimate = 1.0
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11", quad_sigma=0.8, quad_decimate=1.0)
         img = _load_test_image()
         original = img.copy()
 
@@ -159,11 +139,7 @@ class TestQuadSigmaPath:
 
     def test_quad_sigma_positive_decimate_2(self):
         """quad_sigma > 0 with decimation — C library works on decimated copy, original safe."""
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        cfg.quad_sigma = 0.8
-        cfg.quad_decimate = 2.0
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11", quad_sigma=0.8, quad_decimate=2.0)
         img = _load_test_image()
         original = img.copy()
 
@@ -180,10 +156,7 @@ class TestVariousImageSizes:
         (1080, 1920),
     ])
     def test_various_sizes(self, h, w):
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        cfg.quad_decimate = 2.0
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11", quad_decimate=2.0)
         img = np.random.randint(0, 256, (h, w), dtype=np.uint8)
         dets = det.detect(img)
         assert isinstance(dets, list)
@@ -194,19 +167,14 @@ class TestVariousImageSizes:
     ])
     def test_tiny_image_returns_empty(self, h, w):
         """Images too small for the C library's tile thresholding are handled gracefully."""
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        cfg.quad_decimate = 2.0
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11", quad_decimate=2.0)
         img = np.zeros((h, w), dtype=np.uint8)
         dets = det.detect(img)
         assert dets == []
 
     def test_strided_input(self):
         """Sliced array with non-trivial stride should work (we copy internally)."""
-        cfg = apriltag.DetectorConfig()
-        cfg.family = "tag36h11"
-        det = apriltag.Detector(cfg)
+        det = apriltag.Detector(family="tag36h11")
         # Create a 200x200 image, take every-other-row slice → non-contiguous
         big = np.zeros((200, 200), dtype=np.uint8)
         # This is still 2D uint8 but with stride[0]=400 instead of 200
@@ -225,10 +193,7 @@ class TestConcurrentDetectors:
 
         def worker(idx):
             try:
-                cfg = apriltag.DetectorConfig()
-                cfg.family = "tag36h11"
-                cfg.quad_decimate = 2.0
-                det = apriltag.Detector(cfg)
+                det = apriltag.Detector(family="tag36h11", quad_decimate=2.0)
                 for _ in range(25):
                     dets = det.detect(img)
                     assert len(dets) > 0

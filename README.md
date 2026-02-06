@@ -130,11 +130,8 @@ import apriltag
 # Load a grayscale image
 img = np.array(Image.open("test.jpg").convert("L"), dtype=np.uint8)
 
-# Configure and create a detector
-config = apriltag.DetectorConfig()
-config.family = "tag36h11"
-config.quad_decimate = 2.0
-detector = apriltag.Detector(config)
+# Create a detector
+detector = apriltag.Detector(family="tag36h11", quad_decimate=2.0)
 
 # Detect tags
 detections = detector.detect(img)
@@ -148,7 +145,7 @@ for det in detections:
     print(f"Tag {det.tag_id}: R={pose.R}, t={pose.t}, error={pose.error}")
 ```
 
-`DetectorConfig` supports the following options:
+`apriltag.Detector` accepts the following options:
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|

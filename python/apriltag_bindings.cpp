@@ -373,7 +373,34 @@ NB_MODULE(_apriltag_impl, m) {
         });
 
     nb::class_<Detector>(m, "Detector")
-        .def(nb::init<const DetectorConfig &>(), nb::arg("config") = DetectorConfig())
+        .def("__init__", [](Detector *self,
+                            std::string family,
+                            int nthreads,
+                            int max_hamming,
+                            float quad_decimate,
+                            float quad_sigma,
+                            bool refine_edges,
+                            double decode_sharpening,
+                            bool debug) {
+            DetectorConfig cfg;
+            cfg.family = std::move(family);
+            cfg.nthreads = nthreads;
+            cfg.max_hamming = max_hamming;
+            cfg.quad_decimate = quad_decimate;
+            cfg.quad_sigma = quad_sigma;
+            cfg.refine_edges = refine_edges;
+            cfg.decode_sharpening = decode_sharpening;
+            cfg.debug = debug;
+            new (self) Detector(cfg);
+        },
+             nb::arg("family") = "tag36h11",
+             nb::arg("nthreads") = 1,
+             nb::arg("max_hamming") = 1,
+             nb::arg("quad_decimate") = 2.0f,
+             nb::arg("quad_sigma") = 0.0f,
+             nb::arg("refine_edges") = true,
+             nb::arg("decode_sharpening") = 0.25,
+             nb::arg("debug") = false)
         .def("detect", &Detector::detect, nb::arg("image"), nb::arg("copy") = false)
         .def("estimate_tag_pose", &Detector::estimate_tag_pose_py,
              nb::arg("detection"), nb::arg("tagsize"),

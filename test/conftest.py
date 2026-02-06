@@ -51,19 +51,16 @@ def parse_ground_truth(stem: str) -> list[dict]:
 
 @pytest.fixture
 def make_detector():
-    """Factory fixture that creates a Detector with given config overrides."""
+    """Factory fixture that creates a Detector with given kwargs."""
     def _make(**kwargs):
-        cfg = apriltag.DetectorConfig()
-        for k, v in kwargs.items():
-            setattr(cfg, k, v)
-        return apriltag.Detector(cfg)
+        return apriltag.Detector(**kwargs)
     return _make
 
 
 @pytest.fixture
-def detector_tag36h11(make_detector):
+def detector_tag36h11():
     """Detector matching the C test config: tag36h11, quad_decimate=1, refine_edges=False."""
-    return make_detector(
+    return apriltag.Detector(
         family="tag36h11",
         quad_decimate=1.0,
         refine_edges=False,
