@@ -11,7 +11,6 @@ Table of Contents
 - [Usage](#usage)
   - [Choosing a Tag Family](#choosing-a-tag-family)
   - [Getting Started with the Detector](#getting-started-with-the-detector)
-    - [Python](#python)
     - [C](#c)
     - [Matlab](#matlab)
     - [Julia](#julia)
@@ -40,7 +39,7 @@ Install
 
 Officially only Linux operating systems are supported, although users have had success installing on Windows too.
 
-The default installation will place headers in /usr/local/include and shared library in /usr/local/lib. It also installs a pkg-config script into /usr/local/lib/pkgconfig and will install a python wrapper if python3 is installed.
+The default installation will place headers in /usr/local/include and shared library in /usr/local/lib. It also installs a pkg-config script into /usr/local/lib/pkgconfig.
 
 ```
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -77,20 +76,6 @@ Some heuristics for when to choose other tag families:
 If none of these fit your needs, generate your own custom tag family [here](https://github.com/AprilRobotics/apriltag-generation).
 
 ## Getting Started with the Detector
-### Python
-
-    import cv2
-    import numpy as np
-    from apriltag import apriltag
-
-    imagepath = 'test.jpg'
-    image = cv2.imread(imagepath, cv2.IMREAD_GRAYSCALE)
-    detector = apriltag("tagStandard41h12")
-
-    detections = detector.detect(image)
-
-Alternately you can use the AprilTag python bindings created by [duckietown](https://github.com/duckietown/lib-dt-apriltags).
-
 ### C
 
     image_u8_t* im = image_u8_create_from_pnm("test.pnm");

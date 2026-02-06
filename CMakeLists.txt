@@ -108,7 +108,6 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 # install header file hierarchy
 file(GLOB HEADER_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} *.h common/*.h)
-list(REMOVE_ITEM HEADER_FILES apriltag_detect.docstring.h apriltag_py_type.docstring.h)
 
 foreach(HEADER ${HEADER_FILES})
     string(REGEX MATCH "(.*)[/\\]" DIR ${HEADER})
@@ -163,45 +162,6 @@ configure_file(${PROJECT_NAME}.pc.in ${PROJECT_NAME}.pc @ONLY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
         DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
 
-
-# Python wrapper
-option(BUILD_PYTHON_WRAPPER "Builds Python wrapper" ON)
-
-find_package(Python3 QUIET COMPONENTS Development NumPy)
-
-if(BUILD_PYTHON_WRAPPER AND Python3_Development_FOUND AND Python3_NumPy_FOUND)
-
-    include(CMake/vtkEncodeString.cmake)
-
-    foreach(X IN ITEMS detect py_type estimate_tag_pose)
-        vtk_encode_string(
-            INPUT ${CMAKE_CURRENT_SOURCE_DIR}/apriltag_${X}.docstring
-            NAME apriltag_${X}_docstring
-        )
-    endforeach()
-    add_custom_target(apriltag_py_docstrings DEPENDS
-        ${PROJECT_BINARY_DIR}/apriltag_detect_docstring.h
-        ${PROJECT_BINARY_DIR}/apriltag_py_type_docstring.h
-        ${PROJECT_BINARY_DIR}/apriltag_estimate_tag_pose_docstring.h
-    )
-
-    # set the SOABI manually since renaming the library via OUTPUT_NAME does not work on MSVC
-    set(apriltag_py_target "apriltag.${Python3_SOABI}")
-    Python3_add_library(${apriltag_py_target} MODULE ${CMAKE_CURRENT_SOURCE_DIR}/apriltag_pywrap.c)
-    add_dependencies(${apriltag_py_target} apriltag_py_docstrings)
-    # avoid linking against Python3::Python to prevent segmentation faults in Conda environments
-    # https://github.com/AprilRobotics/apriltag/issues/352
-    target_link_libraries(${apriltag_py_target} PRIVATE apriltag Python3::NumPy)
-    target_include_directories(${apriltag_py_target} PRIVATE ${PROJECT_BINARY_DIR})
-
-    set(PY_DEST ${CMAKE_INSTALL_PREFIX}/lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/site-packages/)
-    install(TARGETS ${apriltag_py_target} LIBRARY DESTINATION ${PY_DEST})
-elseif(BUILD_PYTHON_WRAPPER)
-    message(WARNING
-        "Python bindings requested (BUILD_PYTHON_WRAPPER=ON) but Development and NumPy not found. "
-        "Python bindings will not be built. Set BUILD_PYTHON_WRAPPER=OFF to silent this warnings."
-     )
-endif()
 
 # Examples
 if (BUILD_EXAMPLES)
