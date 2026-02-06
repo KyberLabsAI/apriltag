@@ -6,6 +6,7 @@ if(POLICY CMP0077)
 endif()
 option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 option(BUILD_EXAMPLES "Build example executables" ON)
+option(BUILD_PYTHON "Build Python bindings (requires nanobind)" OFF)
 option(ASAN "Use AddressSanitizer for debug builds to detect memory issues" OFF)
 
 if (ASAN)
@@ -191,6 +192,11 @@ if (BUILD_EXAMPLES)
 
     # install example programs
     install(TARGETS apriltag_demo RUNTIME DESTINATION bin)
+endif()
+
+if(BUILD_PYTHON)
+    enable_language(CXX)
+    add_subdirectory(python)
 endif()
 
 if(BUILD_TESTING)

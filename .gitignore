@@ -6,3 +6,11 @@ example/opencv_demo
 example/apriltag_demo
 build/
 
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+.eggs/
+_skbuild/
