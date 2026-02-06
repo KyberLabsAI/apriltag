@@ -148,6 +148,19 @@ for det in detections:
     print(f"Tag {det.tag_id}: R={pose.R}, t={pose.t}, error={pose.error}")
 ```
 
+`DetectorConfig` supports the following options:
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `family` | `str` | `"tag36h11"` | Tag family to detect. One of: `tag16h5`, `tag25h9`, `tag36h10`, `tag36h11`, `tagCircle21h7`, `tagCircle49h12`, `tagCustom48h12`, `tagStandard41h12`, `tagStandard52h13`. |
+| `nthreads` | `int` | `1` | Number of threads to use for detection. |
+| `max_hamming` | `int` | `1` | Maximum number of bit errors to correct. Higher values increase false positive rate. |
+| `quad_decimate` | `float` | `2.0` | Decimation factor for quad detection. Higher values increase speed at the cost of detection distance. Use `1.0` for no decimation. |
+| `quad_sigma` | `float` | `0.0` | Gaussian blur sigma applied before quad detection. Positive values blur, negative values sharpen. `0.0` disables. |
+| `refine_edges` | `bool` | `True` | Whether to refine tag edges for better corner accuracy. |
+| `decode_sharpening` | `float` | `0.25` | Sharpening applied to decoded tag images. |
+| `debug` | `bool` | `False` | When `True`, writes debug images to the current directory. |
+
 The `detect()` method accepts a 2D uint8 numpy array (grayscale image). By default it passes the buffer directly to the C library for best performance. Note that the C library may modify the image buffer in-place when `quad_sigma != 0` and `quad_decimate == 1`. Pass `copy=True` to prevent this:
 
 ```python
